@@ -1,12 +1,35 @@
 #!/usr/bin/env bash
 
+in_session=false
+if [[ ${1-} == --in-session ]]; then
+    in_session=true
+    shift
+fi
+
+if [[ $# -gt 1 ]]; then
+    echo "Usage: tmux-sessionizer [--in-session] [directory]" >&2
+    exit 1
+fi
+
+if $in_session && [[ -z ${TMUX_PANE-} ]]; then
+    echo "--in-session requires a tmux pane" >&2
+    exit 1
+fi
+
 if [[ $# -eq 1 ]]; then
     selected=$1
 else
-    selected=$(find ~/go/src/github.com/lioenel ~/go/src/code.byted.org/vincensius.adriel ~/go/src/code.byted.org/tokopedia ~/go/src/code.byted.org/oec ~/go/src/github.com/tokopedia ~/go/src/github.com/yonathandinata ~/go/src/github.com/keisku ~/go/src/github.com/Jille ~/go/src/github.com/otoolep ~/go/src/github.com/vincensiusadriel ~/go/src/github.com/vincensiusadrieltoped ~/ ~/.config/ ~/personal/ -mindepth 1 -maxdepth 1 -type d | fzf)
+    selected=$(find ~/go/src/github.com/traveloka/ ~/go/src/code.byted.org/vincensius.adriel ~/go/src/code.byted.org/tokopedia ~/go/src/code.byted.org/oec ~/go/src/github.com/tokopedia ~/go/src/github.com/yonathandinata ~/go/src/github.com/keisku ~/go/src/github.com/Jille ~/go/src/github.com/otoolep ~/go/src/github.com/vincensiusadriel ~/go/src/github.com/vincensiusadrieltoped ~/ ~/.config/ ~/personal/ ~/work/ -mindepth 1 -maxdepth 1 -type d | fzf)
 fi
 
 if [[ -z $selected ]]; then
+    exit 0
+fi
+
+if $in_session; then
+    printf -v quoted_directory '%q' "$selected"
+    tmux send-keys -t "$TMUX_PANE" -l -- "cd -- $quoted_directory"
+    tmux send-keys -t "$TMUX_PANE" Enter
     exit 0
 fi
 

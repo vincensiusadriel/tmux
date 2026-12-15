@@ -23,7 +23,13 @@ ln -s -f tmux/.tmux.conf
 add this line to your zshenv for sessionizer key bindings
 ```
 bindkey -s ^f "~/tmux-sessionizer\n"
+bindkey -s '^g' "~/tmux-sessionizer --in-session\n"
 ```
+
+To change the current tmux pane's directory instead of switching sessions, run
+`~/tmux-sessionizer --in-session`. You can also pass a directory directly:
+`~/tmux-sessionizer --in-session ~/work/project`. The flag must come first and
+requires the command to run inside a tmux pane.
 
 ## For Ubuntu
 add this to .bashenv / .bashrc
